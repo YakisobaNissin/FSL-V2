@@ -7,7 +7,6 @@ const draftKey = "fsl-to-text-draft";
 let state = null;
 let busy = false;
 let cameraRequested = false;
-let autoStartPending = true;
 let cameraIssue = "";
 let revision = 0;
 let eventId = null;
@@ -20,6 +19,7 @@ function saveDraft() {
 draft.addEventListener("input", saveDraft);
 
 function status(message, announcement = message) {
+  if (!$("welcome-screen").hidden) $("welcome-status").textContent = message;
   if ($("status").textContent !== announcement) $("status").textContent = announcement;
   if ($("feedback").textContent !== message) $("feedback").textContent = message;
 }
@@ -84,6 +84,8 @@ function render() {
   $("camera-toggle").textContent = cameraRequested ? "Stop camera" : "Start camera";
   setAvailable($("camera-toggle"), !busy && state.camera !== "stopping");
   preview.hidden = !live;
+  $("preview-empty").hidden = live;
+  setAvailable($("open-camera"), !busy);
 
   document.querySelectorAll("[data-mode]").forEach(button => {
     button.setAttribute("aria-pressed", button.dataset.mode === state.mode);
@@ -128,6 +130,9 @@ function render() {
   const announcement = signResult ? `Predicted sign ${state.label}. ${state.message}` :
     result ? `Predicted letter ${state.label}.` : feedback;
   status(feedback, announcement);
+  if (!$("welcome-screen").hidden) {
+    $("welcome-status").textContent = "The camera starts only after you select Open camera.";
+  }
 
   if (focused?.hidden && focused.closest(".camera-controls")) {
     [$("cancel"), $("accept"), $("record"), $("detection-toggle"), $("camera-toggle")]
@@ -144,12 +149,7 @@ async function refresh() {
     const next = await reply.json();
     if (version === revision && !busy) {
       applyState(next);
-      if (autoStartPending) {
-        autoStartPending = false;
-        startCamera();
-      } else {
-        render();
-      }
+      render();
     }
   } catch { status("Connection lost. Check that the local app is running."); }
 }
@@ -182,6 +182,14 @@ function onControl(button, action) {
   };
 }
 
+onControl($("open-camera"), () => {
+  if (!state || $("welcome-screen").hidden) return;
+  $("welcome-screen").hidden = true;
+  $("workspace").hidden = false;
+  $("camera-title").focus();
+  startCamera();
+});
+
 onControl($("camera-toggle"), () => {
   if (cameraRequested) {
     releasePreview();
@@ -207,6 +215,15 @@ onControl($("cancel"), () => act("cancel"));
 onControl($("accept"), () => act("accept", {generation: state.generation}));
 $("space").onclick = () => { draft.value += " "; saveDraft(); };
 $("backspace").onclick = () => { draft.value = Array.from(draft.value).slice(0, -1).join(""); saveDraft(); };
+document.addEventListener("keydown", event => {
+  if ($("workspace").hidden || event.defaultPrevented || event.isComposing ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (event.target.isContentEditable || event.target.closest("input, textarea, select, [role=textbox]")) return;
+  const control = event.key === " " ? $("space") : event.key === "Backspace" ? $("backspace") : null;
+  if (!control) return;
+  event.preventDefault();
+  control.click();
+});
 $("clear").onclick = () => { draft.value = ""; saveDraft(); $("text-status").textContent = "Text cleared."; };
 $("copy").onclick = async () => {
   if (!draft.value) { $("text-status").textContent = "There is no text to copy."; return; }

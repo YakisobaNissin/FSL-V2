@@ -9,25 +9,75 @@
   <script defer src="{{ url_for('static', filename='combined.js') }}"></script>
 </head>
 <body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
+    <symbol id="icon-hand" viewBox="0 0 24 24"><path d="M8 13V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v9a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-4-6a2 2 0 0 1 3-2l3 3"/></symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M4 11V9a2 2 0 0 1 2-2h14M8 21l-4-4 4-4m12 0v2a2 2 0 0 1-2 2H4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="m8 5 2-2h4l2 2h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12" r="4"/></symbol>
+  </svg>
   <main>
-    <h1 class="visually-hidden">FSL to Text</h1>
-    <div class="workspace">
-      <section aria-labelledby="camera-title">
-        <h2 id="camera-title" class="visually-hidden">Camera</h2>
+    <header class="page-header">
+      <h1>FSL to Text</h1>
+      <p>Filipino Sign Language, one letter or sign at a time.</p>
+    </header>
+    <section id="welcome-screen" class="welcome-screen panel" aria-labelledby="welcome-title">
+      <svg class="welcome-icon icon" aria-hidden="true"><use href="#icon-hand"/></svg>
+      <h2 id="welcome-title">Before you start</h2>
+      <p class="welcome-intro">Choose fingerspelling for letters or Signs for conversational signs. Both modes add to the same editable text.</p>
+      <p class="camera-tip"><svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>Use good lighting and position yourself so your hands stay in view.</p>
+      <section class="instructions" aria-labelledby="letters-guide-title">
+        <h3 id="letters-guide-title">Fingerspelling · A–Z</h3>
+        <ol id="letters-instructions" class="instruction-steps">
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><strong>Start detection</strong><p>With the camera on, select Start detection.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-hand"/></svg><strong>Hold a letter</strong><p>Keep your hand steady until the letter appears in your text.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-repeat"/></svg><strong>Repeat a letter</strong><p>Lower your hand briefly before signing the same letter again.</p></li>
+        </ol>
+      </section>
+      <section class="instructions" aria-labelledby="signs-guide-title">
+        <h3 id="signs-guide-title">Conversational signs</h3>
+        <ol id="signs-instructions" class="instruction-steps">
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><strong>Wait for the countdown</strong><p>Select Signs, then Record sign. Get ready during the 2-second countdown and begin when recording starts.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-hand"/></svg><strong>Sign steadily, don’t rush</strong><p>Complete one sign at a natural, steady pace within the 4-second recording window. Keep your hands in view from start to finish.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg><strong>Review and add</strong><p>Wait for the recording to finish, then check the prediction. Select Add sign to keep it, or Record again to retry.</p></li>
+        </ol>
+      </section>
+      <div class="welcome-actions">
+        <button id="open-camera" class="primary" type="button" aria-disabled="true">Open camera</button>
+        <p id="welcome-status" class="panel-note" role="status">Connecting to the app…</p>
+      </div>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <section class="camera-panel panel" aria-labelledby="camera-title">
+        <div class="panel-heading">
+          <h2 id="camera-title" tabindex="-1">Camera</h2>
+          <span class="panel-note">Keep your hands in view</span>
+        </div>
         <div class="preview">
+          <div id="preview-empty" class="preview-empty" aria-hidden="true">
+            <svg class="icon"><use href="#icon-camera"/></svg>
+            <p>Your camera preview appears here</p>
+          </div>
           <img id="preview" alt="Live webcam preview" hidden>
         </div>
-        <div class="camera-controls actions">
-          <button id="camera-toggle" type="button" aria-disabled="true">Start camera</button>
-          <div class="actions" role="group" aria-label="Recognition mode">
-            <button type="button" data-mode="letters" aria-pressed="true" aria-disabled="true">Fingerspelling</button>
-            <button type="button" data-mode="signs" aria-pressed="false" aria-disabled="true">Signs</button>
+        <div class="camera-controls">
+          <div class="mode-control">
+            <span id="mode-label" class="control-label">Recognition mode</span>
+            <div class="mode-switch actions" role="group" aria-labelledby="mode-label">
+              <button type="button" data-mode="letters" aria-pressed="true" aria-disabled="true">Fingerspelling</button>
+              <button type="button" data-mode="signs" aria-pressed="false" aria-disabled="true">Signs</button>
+            </div>
           </div>
-          <button id="detection-toggle" type="button" class="primary" aria-disabled="true">Start detection</button>
-          <button id="record" type="button" class="primary" hidden>Record sign</button>
-          <button id="cancel" type="button" hidden>Cancel recording</button>
-          <button id="accept" type="button" class="primary" hidden>Add sign</button>
-          <button id="mirror" type="button" aria-pressed="false" aria-disabled="true">Mirror hand input</button>
+          <div class="recognition-actions actions" role="group" aria-label="Recognition actions">
+            <button id="detection-toggle" type="button" class="primary" aria-disabled="true">Start detection</button>
+            <button id="record" type="button" class="primary" hidden>Record sign</button>
+            <button id="cancel" type="button" hidden>Cancel recording</button>
+            <button id="accept" type="button" class="primary" hidden>Add sign</button>
+          </div>
+          <div class="camera-settings actions" role="group" aria-label="Camera settings">
+            <button id="camera-toggle" type="button" aria-disabled="true">Start camera</button>
+            <button id="mirror" type="button" aria-pressed="false" aria-disabled="true">Mirror hand input</button>
+          </div>
         </div>
         <div class="camera-feedback">
           <p id="status" class="visually-hidden" role="status" aria-atomic="true"></p>
@@ -35,15 +85,17 @@
           <p id="countdown" aria-hidden="true" hidden></p>
         </div>
       </section>
-      <section class="text-panel" aria-labelledby="text-title">
+      <section class="text-panel panel" aria-labelledby="text-title">
         <h2 id="text-title"><label for="draft">Your text</label></h2>
-        <textarea id="draft" rows="4"></textarea>
-        <div class="actions">
-          <button id="space" type="button">Space</button>
-          <button id="backspace" type="button">Backspace</button>
+        <p id="draft-hint" class="panel-note">Recognized letters and signs appear here. You can edit them anytime.</p>
+        <textarea id="draft" rows="7" aria-describedby="draft-hint"></textarea>
+        <div class="text-actions actions" role="group" aria-label="Text actions">
+          <button id="space" type="button" aria-keyshortcuts="Space">Space</button>
+          <button id="backspace" type="button" aria-keyshortcuts="Backspace">Backspace</button>
           <button id="clear" type="button">Clear</button>
           <button id="copy" type="button">Copy</button>
         </div>
+        <p class="panel-note">Keyboard: Space adds a space and Backspace removes the last character, even outside the text box. Use Enter to activate a focused button.</p>
         <p id="text-status" role="status"></p>
         <section class="result" aria-labelledby="result-title">
           <h3 id="result-title">Recognition result</h3>
