@@ -22,8 +22,8 @@ The first launch installs dependencies and requires internet access. Open [http:
 
 ## Use
 
-1. Follow the on-screen instructions and open the workspace.
-2. Select **Start camera**.
+1. Read the on-screen instructions and select **Open camera**.
+2. Use **Start camera** to restart the preview after stopping it.
 3. Choose a recognition mode:
    - **Fingerspelling:** select **Start detection** and hold a letter steady. Lower your hand briefly before repeating the same letter.
    - **Signs:** select **Record sign**, wait for the countdown, and perform one sign. Review the prediction, then choose **Add sign** or **Record again**.
@@ -38,3 +38,4 @@ Keep your hands and shoulders visible with even lighting.
 - **Missing model:** check `models/fingerspelling/` and `models/conversational/`.
 
 The launcher maintains separate environments for the two models. The optional 105-sign bundle can be selected by setting `FSL_SIGNS_VOCAB=full` before launch.
+
